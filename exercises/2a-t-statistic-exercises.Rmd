@@ -13,7 +13,7 @@ Work through this file alongside the chapter "The One-Sample t-Test" in the book
 ## The data
 
 ```{r data}
-scores <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+scores <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 comparison_value <- 49
 ```
 
@@ -42,7 +42,7 @@ c(mean = mean_score, se = se_score)
 
 ### Your turn: put the pieces into the equation
 
-Subtract the comparison value from the mean, then divide by the standard error. You should get about 0.95.
+Subtract the comparison value from the mean, then divide by the standard error. You should get about 0.71.
 
 ```{r t-by-hand}
 t_value <-
@@ -68,8 +68,9 @@ my_t_value(scores, comparison_value = 49)
 t_result <- t.test(scores, mu = comparison_value)
 t_result
 
-c(mine = my_t_value(scores, comparison_value), R = unname(t_result$statistic))
-all.equal(my_t_value(scores, comparison_value), unname(t_result$statistic))
+tibble(mine = my_t_value(scores, comparison_value),
+  R = unname(t_result$statistic),
+  equal = all.equal(my_t_value(scores, comparison_value), unname(t_result$statistic)))
 ```
 
 ## Your turn: write `my_t_test()`
@@ -141,7 +142,7 @@ Now check that the saved toolbox works on its own. You are looking for `TRUE`.
 rm(list = ls())
 source("my_functions.R")
 
-values <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+values <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 mine <- my_t_test(values, comparison_value = 46)
 theirs <- t.test(values, mu = 46)
 

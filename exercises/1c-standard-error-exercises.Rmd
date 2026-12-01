@@ -13,7 +13,7 @@ Work through this file alongside the chapter "Spread and Standard Error" in the 
 ## The data
 
 ```{r data}
-x <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+x <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 ```
 
 ## Load your toolbox
@@ -42,13 +42,15 @@ my_sd(x)
 ### Check it against `sd()`
 
 ```{r my-sd-check}
-c(mine = my_sd(x), R = sd(x))
-all.equal(my_sd(x), sd(x))
+tibble(mine = my_sd(x),
+  R = sd(x),
+  equal = all.equal(my_sd(x), sd(x)))
 ```
 
 ```{r my-sd-check-2}
-c(mine = my_sd(c(2, 4, 9)), R = sd(c(2, 4, 9)))
-all.equal(my_sd(c(2, 4, 9)), sd(c(2, 4, 9)))
+tibble(mine = my_sd(c(2, 4, 9)),
+  R = sd(c(2, 4, 9)),
+  equal = all.equal(my_sd(c(2, 4, 9)), sd(c(2, 4, 9))))
 ```
 
 ## Your turn: write `my_se()`
@@ -67,13 +69,15 @@ my_se(x)
 ### Check it against R
 
 ```{r my-se-check}
-c(mine = my_se(x), R = t.test(x)$stderr)
-all.equal(my_se(x), t.test(x)$stderr)
+tibble(mine = my_se(x),
+  R = t.test(x)$stderr,
+  equal = all.equal(my_se(x), t.test(x)$stderr))
 ```
 
 ```{r my-se-check-2}
-c(mine = my_se(c(2, 4, 9)), R = t.test(c(2, 4, 9))$stderr)
-all.equal(my_se(c(2, 4, 9)), t.test(c(2, 4, 9))$stderr)
+tibble(mine = my_se(c(2, 4, 9)),
+  R = t.test(c(2, 4, 9))$stderr,
+  equal = all.equal(my_se(c(2, 4, 9)), t.test(c(2, 4, 9))$stderr))
 ```
 
 ## Your turn: write `my_summary()`

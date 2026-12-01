@@ -2,47 +2,49 @@
 
 <div class="draft">Work in progress.</div>
 
-## Equations are Blueprints
+## Think of equations as blueprints
 
-- equations look scary: lots of instructions packed into a small space; R code unfolds them
-- this chapter: mean and variance
-  - mean: where the centre of a set of values is
-  - variance: how spread out the values are around that centre
-- rough path from the raw values to an SD function:
+Equations look scary. They are designed to be very information-dense, meaning that every visual component communicates a lot of stuff. If you don't already have intuitions build for what each component means, this can be very overwhelming. 
+
+**But it doesn't have to be this way.**
+
+In this chapter, we will work through the equations for two of the simplest ideas that you almost certainly have come across before: **mean** and **standard deviation**. That is, in plain terms, some measure of the average and spread of the data. 
+
+Standard deviation happens to just be the square root of variance, and variance happens to use the mean as part of its formula. It is therefore a great place to start building our statistical toolbox! We can start our journey with a mean function, use it to help us build the variance function, and then use that to help us build the standard deviation function:
 
 ```text
-values -> mean -> distances from the mean -> variance -> standard deviation
+values -> mean -> distances from the mean -> variance -> standard deviation -> ...?
 ```
 
-- note: first bit of the wider tree; start with raw values, build the summaries that later become standard error and the t-statistic
+Once we have all of these building blocks, we will have everything we need to start making the kinds of statistical tests you may have already come across, like t-tests and correlations. 
+
 
 ## Files For This Chapter
 
-- you write your own functions in RStudio as you read
-- download this chapter's exercise file, save in `demystify` project folder next to `my_functions.R` (see [Getting Started](#getting-started)):
+This chapter will introduce our `my_functions.R` file. This file is where we will store all of the code for our finished functions as we build them, so they are organised in one place. At the start of each exercise, we can simply run `source(my_functions.R)` to run the script and load in all of the functions we have put in there.
 
-- <a href="exercises/1b-equations-exercises.Rmd" download>1b-equations-exercises.Rmd</a>: the exercises from this chapter with blanks for you to fill in.
+You will also need to download this chapter's <a href="exercises/1b-equations-exercises.Rmd" download>exercise file</a>, which you can save in your `demystify` project folder next to `my_functions.R`(see [Getting Started](#getting-started)). You can keep this page open on one half of the screen or on a 2nd screen and work alongside.
 
-- if toolbox not downloaded yet: get <a href="exercises/my_functions.R" download>my_functions.R</a> now, same folder
-  - add each function you build to it; reuse them in later chapters
-- open the exercise file in RStudio, keep this page open next to it
-- when the book asks you to write a function: write it in the exercise file and run it there
+If you haven't yet downloaded a blank toolbox, you can do so <a href="exercises/my_functions.R" download>here</a>.
 
-## Seeing The Mean
 
-- start with a small set of values
+## Visualising The Mean
+
+Let's start with a small set of values `x`:
 
 ```{r mean-visual-data}
-x <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+x <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 mean_x <- mean(x)
 
 scores <- tibble(value = x)
 scores
 ```
 
-- their mean is `r mean_x`
-- mean = balance point of the values
-- graph: each dot is one value on the x-axis; orange line is the mean
+Their mean is `r fitb(mean_x)`.
+
+You can think of the mean as the balance point of the values. If the numbers were physical objects of equal weight, placed along a line at their values, the mean would be where the scales are level on either side. 
+
+Lets look at the visualisation below that shows us the data in `x`. Each dot is one value from `x` (along the x-axis), and the vertical line in the middle is the mean. 
 
 ```{r mean-visual, fig.cap="The mean as the centre of a small set of values.", echo=FALSE}
 mean_data <- tibble(
@@ -57,7 +59,7 @@ ggplot(mean_data, aes(x = value, y = y)) +
   ) +
   geom_point(size = 4, colour = "#467AAC") +
   geom_vline(xintercept = mean_x, linewidth = 1.2, colour = "#D55E00") +
-  scale_x_continuous(breaks = seq(44, 56, 2)) +
+  scale_x_continuous(breaks = seq(44, 60, 2)) +
   scale_y_continuous(NULL, breaks = NULL) +
   labs(x = "Score") +
   theme_minimal()
@@ -66,16 +68,17 @@ ggplot(mean_data, aes(x = value, y = y)) +
 ```{r mean-visual-code, ref.label="mean-visual", eval=FALSE, webex.hide="Show the plot code"}
 ```
 
-- note: orange line lands on 50, also one of the values, but coincidence: mean is calculated from all ten values together
+What is the mean of `c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)`? `r fitb(50)`
 
-What is the mean of `c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)`? `r fitb(50)`
 
 ## Building A Mean Function
 
-- probably calculated a mean before: add everything up, divide by how many things you added
-- plan: write that recipe as an equation, pull it apart, turn each part into a line of R
-- end: your own mean function
-- variance, SD, SE and t-statistic functions later in the book all built on top of it
+I would expect most people reading this to already be nominally familiar with how to calculate a mean: add up all of the values, and divide by the number of values. Very simple. 
+
+When it is written in its proper equation though, you might not recognise it! This makes it a perfect example - you already have the intuition in your head for how it works, so the concept behind the formula can't possibly be that hard!
+
+Let's go through it piece by piece and see if we can recreate it in an R function. 
+
 
 ### The Mean Equation
 
@@ -95,34 +98,32 @@ $$
 | $\sum_{i=1}^{n}$ | add up every value, from the first ($i = 1$) to the last ($i = n$) | `sum()` |
 | $\bar{x}$ | the mean of $x$, said "x bar" | what our function returns |
 
-- in words: **add up every value of $x$, then divide by how many values there are.**
+
+So once again in plain English: **add up every value of $x$, then divide that result by how many values there are.**
 
 ### Step 1: Add Up The Values
 
-- $\sum$ = capital Greek letter sigma, stands for "sum"
-- tends to be the bit that puts people off, but only asks for repeated addition
-- with our ten values, could write every step out:
+The symbol $\sum$ is the capital Greek letter sigma, and it just stands for "sum". All we need to do is add up all the elements it tells us to add up - in this case, all the elements in $x$ from the first one ($i=1$) to the last one ($n$). Easy!
 
 ```{r sum-by-hand}
-44 + 47 + 48 + 49 + 50 + 50 + 51 + 52 + 53 + 56
+44 + 46 + 47 + 48 + 49 + 49 + 51 + 52 + 55 + 59
 ```
 
-- works, but miserable with 200 values; would have to retype every time the data changed
-- `sum()` does the same repeated addition for any vector we give it:
+This technically works, but imagine if we had 10,000 values instead of 10. It would take a while to write out. 
+
+Luckily, the sum symbol in maths is basically the same as the `sum()` function in R. 
 
 ```{r sum-function}
 total <- sum(x)
 total
 ```
 
-- same answer
-- note: whenever you see $\sum$ in an equation, expect `sum()` somewhere in the R code
+We get exactly the same answer. It is worth noting that whenever you see $\sum$ in an equation, you will probably need `sum()` somewhere in the R code!
 
-- total of the values in `x`: `r fitb(500)`
 
 ### Step 2: Count The Values
 
-- `length()` tells us how many values are in a vector; that is our $n$
+The `length()` tells us how many values are in a vector; that is our $n$
 
 ```{r count-values}
 n <- length(x)
@@ -131,9 +132,7 @@ n
 
 ### Step 3: Divide
 
-- last part of the equation is the fraction line: total on top, $n$ underneath
-- both pieces now saved, as `total` and `n`
-- write the line that divides one by the other:
+The last part of the equation is the division, where we divide the sum total from the top half by the $n$ on the bottom half. Since we have already saved these parts as the variables `total` and `n`, all we need to do is write a line of code that divides one by the other.
 
 ```{r divide-total-exercise, eval=FALSE}
 mean_value <-
@@ -146,20 +145,19 @@ In R, `/` divides. The top of the fraction goes before it and the bottom goes af
 
 `r hide("Show one solution")`
 ```{r divide-total}
-mean_value <- total / n
+mean_value <- total/n
 mean_value
 ```
 `r unhide()`
 
-- that is the mean; same value the orange line marked in the plot above
+And that's it - we get the same line here as the orange line in the plot from earlier. Now all that is left is to combine each step into one function, and double check that the output matches what we expect from `mean()`.
 
 ### Your Turn: Write `my_mean()`
 
-- put the three steps inside a function, same shape as the functions in Chapter \@ref(functions):
+Put the three steps inside a function, using the same shape as the functions in Chapter \@ref(functions):
   - input: a vector of values, `x`
-  - process: add up, count, then divide
+  - process: add up, count, and divide
   - output: the mean
-- fill in the blanks below
 
 ```{r my-mean-exercise, eval=FALSE}
 my_mean <- function(x) {
@@ -181,7 +179,7 @@ Each blank is one of the steps above. `total` uses `sum()`, `n` uses `length()`,
 my_mean <- function(x) {
   total <- sum(x)
   n <- length(x)
-  output <- total / n
+  output <- total/n
   return(output)
 }
 
@@ -191,35 +189,37 @@ my_mean(x)
 
 ### Check It Against `mean()`
 
-- R already has a mean function, `mean()`, comes with R in the `stats` package
-- every function you build in this book gets checked against the version R provides
-- if the two agree: you have reproduced exactly what the professional version does
-- the check has two parts
-- part 1: print both answers side by side
-  - put them inside `c()` and name each one, `mine` and `R`, to label the output so you can tell which is which
+R already has a mean function, `mean()`, which comes with R in the `stats` package. To ensure we are on the right lines, we will check every function we make with the `stats` equivalent. If they produce the same results, then at the fundamental level we have replicated exactly what the professional version does (minus perhaps stuff like edge-case protection or other bells and whistles).
+
+Two perform the check, all we need to do is view both answers side by side for a visual inspection, and then add a logical check with `all_equal` which will return true if the inputs are **near equality** (with a tiny, tiny margin of error). If they exceed this margin, it will tell us how far apart they are. 
+
+::: {.note data-latex=""}
+**Why not `==`?**
+
+Your explanation here.
+:::
 
 ```{r my-mean-check}
-c(mine = my_mean(x), R = mean(x))
-```
-
-- part 2: ask R to compare them for you with `all.equal()`
-
-```{r my-mean-all-equal}
-all.equal(my_mean(x), mean(x))
+tibble(
+  Mine = my_mean(x),
+  R = mean(x),
+  Equal = all.equal(my_mean(x), mean(x)))
 ```
 
 - `all.equal()` takes two results, returns `TRUE` if they match
 - if they do not match: tells you how far apart they are instead
 - why not `==`: computers sometimes produce tiny differences far past the tenth decimal place when doing the same calculation in a slightly different order
   - `all.equal()` ignores those, so `TRUE` means the answers really are the same
+- from now on, all three go in one tibble: `mine`, `R`, and `equal` for the `all.equal()` result
 - one example could match by luck, so check a second set of values too
-  - `score_values`: eight test scores, the `score` column from the `demo_scores` data in Chapter \@ref(functions)
+  - `score_values`: eight test scores
 
 ```{r my-mean-check-2}
 score_values <- c(48, 51, 49, 54, 52, 50, 53, 51)
 
-c(mine = my_mean(score_values), R = mean(score_values))
-all.equal(my_mean(score_values), mean(score_values))
+tibble(mine = my_mean(score_values),
+  R = mean(score_values),
+  equal = all.equal(my_mean(score_values), mean(score_values)))
 ```
 
 - `TRUE` both times = your function does what `mean()` does
@@ -270,7 +270,7 @@ ggplot(distance_data) +
   ) +
   geom_point(aes(x = value, y = y), size = 3.5, colour = "#467AAC") +
   geom_vline(xintercept = mean_x, linewidth = 1.1, colour = "#D55E00") +
-  scale_x_continuous(breaks = seq(44, 56, 2)) +
+  scale_x_continuous(breaks = seq(44, 60, 2)) +
   scale_y_continuous(NULL, breaks = NULL) +
   labs(x = "Score") +
   theme_minimal()
@@ -296,7 +296,7 @@ ggplot(scores, aes(x = value)) +
     fill = "#467AAC"
   ) +
   geom_vline(xintercept = mean_x, linewidth = 1.2, colour = "#D55E00") +
-  scale_x_continuous(breaks = seq(44, 56, 2)) +
+  scale_x_continuous(breaks = seq(44, 60, 2)) +
   labs(x = "Score", y = "Count") +
   theme_minimal()
 ```
@@ -456,7 +456,71 @@ mutate(
 `r unhide()`
 
 - point out: squaring makes every distance positive, so distances below and above the mean no longer cancel out
-- which values have the largest squared distance? `r mcq(c(answer = "44 and 56", "50 and 50", "47 and 53"))`
+- which value has the largest squared distance? `r mcq(c(answer = "59", "44", "49"))`
+
+```{r squared-visual, fig.cap="Squaring makes every distance positive, and the biggest distances count the most.", echo=FALSE}
+squared_data <- tibble(
+  value = x,
+  distance = x - mean_x,
+  squared = distance^2,
+  y = 1:length(x)
+)
+
+squared_panels <- bind_rows(
+  mutate(squared_data,
+    panel = "Distance from the mean",
+    start = mean_x, end = value, label = sprintf("%+d", distance)
+  ),
+  mutate(squared_data,
+    panel = "Squared distance",
+    start = 0, end = squared, label = as.character(squared)
+  )
+) |>
+  mutate(panel = factor(panel, levels = c("Distance from the mean", "Squared distance")))
+
+ggplot(squared_panels, aes(y = y)) +
+  geom_vline(
+    data = tibble(panel = factor("Distance from the mean", levels = levels(squared_panels$panel))),
+    aes(xintercept = mean_x),
+    linetype = "dashed"
+  ) +
+  geom_segment(
+    data = filter(squared_panels, panel == "Distance from the mean"),
+    aes(x = start, xend = end, yend = y),
+    colour = "#D55E00",
+    linewidth = 1.5
+  ) +
+  geom_point(
+    data = filter(squared_panels, panel == "Distance from the mean"),
+    aes(x = value),
+    size = 3.5,
+    colour = "#467AAC"
+  ) +
+  geom_segment(
+    data = filter(squared_panels, panel == "Squared distance"),
+    aes(x = start, xend = end, yend = y),
+    colour = "#7B4AB8",
+    linewidth = 5
+  ) +
+  geom_text(
+    data = filter(squared_panels, panel == "Squared distance"),
+    aes(x = end, label = label),
+    hjust = -0.3,
+    colour = "#7B4AB8"
+  ) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_x_continuous(expand = expansion(mult = c(0.03, 0.1))) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = NULL) +
+  theme_minimal() +
+  theme(strip.text = element_text(size = 12, face = "bold"))
+```
+
+```{r squared-visual-code, ref.label="squared-visual", eval=FALSE, webex.hide="Show the plot code"}
+```
+
+- left: the distances from the earlier figure; right: the same distances, squared
+- squaring stretches big distances most: 59 is 9 away but adds 81, each 49 adds just 1
 
 - next: add the squared distances up
 - a function will not have a `scores` table, only the vector `x`, so do this step with `x`
@@ -467,7 +531,7 @@ mutate(
 sum()
 ```
 
-- total squared distance: `r fitb(100)`
+- total squared distance: `r fitb(178)`
 
 `r hide("Show one solution")`
 ```{r total-squared-distance}
@@ -528,28 +592,21 @@ my_var(x)
 ## Check It Against `var()`
 
 - R's version is `var()`, also from the `stats` package
-- same two-part check as before: print both answers, then compare with `all.equal()`
+- same check as before: one tibble with `mine`, `R` and `equal`
 
 ```{r my-var-check}
-c(mine = my_var(x), R = var(x))
-all.equal(my_var(x), var(x))
+tibble(mine = my_var(x), 
+  R = var(x), 
+  equal = all.equal(my_var(x), var(x)))
 ```
 
-- second set of values:
-
-```{r my-var-check-2}
-c(mine = my_var(score_values), R = var(score_values))
-all.equal(my_var(score_values), var(score_values))
-```
-
-- two `TRUE`s = your function reproduces `var()`
 - what does `length(x)` give us in this formula? `r mcq(c(answer = "the number of values", "the largest value", "the mean"))`
 
 ## Why Divide By `n - 1`?
 
 For sample variance, we divide by `n - 1` rather than `n`. The short version is that we are using the sample mean as an estimate of the population mean, and that costs us one degree of freedom.
 
-As a brief explanation, when we estimate something about a population from a sample, that estimate puts a constraint on the sample. One of the values is no longer **free to vary**. For example, say we use the ten values from the start of this chapter to estimate the population mean. Our best estimate is the sample mean, $\bar{x} = 50$, which means the ten values must add up to 500. If the first nine values are 44, 47, 48, 49, 50, 50, 51, 52 and 53, they add up to 444, so the tenth value **has** to be 56. No other number would give us a mean of 50. It is **not free to vary**.
+As a brief explanation, when we estimate something about a population from a sample, that estimate puts a constraint on the sample. One of the values is no longer **free to vary**. For example, say we use the ten values from the start of this chapter to estimate the population mean. Our best estimate is the sample mean, $\bar{x} = 50$, which means the ten values must add up to 500. If the first nine values are 44, 46, 47, 48, 49, 49, 51, 52 and 55, they add up to 441, so the tenth value **has** to be 59. No other number would give us a mean of 50. It is **not free to vary**.
 
 You have already seen this from another angle: the distances from the mean always add up to zero. Once you know nine of them, the tenth is decided. Since variance is built from those distances, only $n - 1$ of them are free to vary, and that is what we divide by.
 
@@ -560,7 +617,7 @@ Each estimate we use costs one degree of freedom. You will see this again in the
 
 **Which value is not free to vary?**
 
-The 56 is not special. There is technically no "last" value, because we could write the values out or add them up in any order we want. The constraint applies equally to all of them. It is a statement about the relationship between the values and the estimate we derive from them, not about any single value.
+The 59 is not special. There is technically no "last" value, because we could write the values out or add them up in any order we want. The constraint applies equally to all of them. It is a statement about the relationship between the values and the estimate we derive from them, not about any single value.
 
 Think of the angles in a triangle. We know they add up to 180, so if we know two of them, the third is not free to vary: it can only be one number. But that is not true of one particular angle. They all equally constrain each other.
 
@@ -589,8 +646,9 @@ $$
 
 ```{r standard-deviation-exercise, eval=FALSE}
 sd_x <-
-c(mine = sd_x, R = sd(x))
-all.equal(sd_x, sd(x))
+tibble(mine = sd_x,
+  R = sd(x),
+  equal = all.equal(sd_x, sd(x)))
 ```
 
 `r hide("Show a hint")`
@@ -600,8 +658,9 @@ all.equal(sd_x, sd(x))
 `r hide("Show one solution")`
 ```{r standard-deviation}
 sd_x <- sqrt(my_var(x))
-c(mine = sd_x, R = sd(x))
-all.equal(sd_x, sd(x))
+tibble(mine = sd_x,
+  R = sd(x),
+  equal = all.equal(sd_x, sd(x)))
 ```
 `r unhide()`
 

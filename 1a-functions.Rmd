@@ -13,6 +13,12 @@ You have already used many functions in R. You may have typed code like `mean(x)
 
 That is very similar to what a statistical formula does. The thing you want to find is usually on the left hand side of the = sign, and the often complicated-looking stuff on the right is a process applied to some numbers or data.
 
+## Files For This Chapter
+
+Download this chapter's exercise file and save it in your `demystify` project folder (see [Getting Started](#getting-started)), then open it in RStudio and keep this page open next to it:
+
+- <a href="exercises/1a-functions-exercises.Rmd" download>1a-functions-exercises.Rmd</a>: the exercises from this chapter, ready to run and fill in.
+
 ## How Functions Work In R
 
 Below we have an example of how to create a function in R. We use `function()` to create the function, and inside the brackets we put the names of the **input** variables that we want the function to take (this can be anything you want). Here we have told the function to take 2 variables, `a` and `b`, but we still need to tell the function what we want it to do with them!

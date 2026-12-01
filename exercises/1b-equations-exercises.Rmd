@@ -17,7 +17,7 @@ Run this chunk first. It loads the tidyverse and creates the values used in the 
 ```{r data}
 library(tidyverse)
 
-x <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+x <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 score_values <- c(48, 51, 49, 54, 52, 50, 53, 51)
 
 scores <- tibble(value = x)
@@ -30,7 +30,7 @@ scores <- tibble(value = x)
 Add the values of `x` by hand, then with `sum()`. Do you get the same answer?
 
 ```{r sum-by-hand}
-44 + 47 + 48 + 49 + 50 + 50 + 51 + 52 + 53 + 56
+44 + 46 + 47 + 48 + 49 + 49 + 51 + 52 + 55 + 59
 
 total <- sum(x)
 total
@@ -72,15 +72,17 @@ my_mean(x)
 Print both answers, then compare them with `all.equal()`. You are looking for `TRUE`.
 
 ```{r my-mean-check}
-c(mine = my_mean(x), R = mean(x))
-all.equal(my_mean(x), mean(x))
+tibble(mine = my_mean(x),
+  R = mean(x),
+  equal = all.equal(my_mean(x), mean(x)))
 ```
 
 Check a second set of values too.
 
 ```{r my-mean-check-2}
-c(mine = my_mean(score_values), R = mean(score_values))
-all.equal(my_mean(score_values), mean(score_values))
+tibble(mine = my_mean(score_values),
+  R = mean(score_values),
+  equal = all.equal(my_mean(score_values), mean(score_values)))
 ```
 
 Work out the mean of `c(2, 4, 9)` in your head, then check it.
@@ -116,7 +118,7 @@ mutate(
 
 ### Your turn: the total squared distance
 
-Now do it with `x` instead of the table: square each distance from the mean and add them up with `sum()`. You should get 100.
+Now do it with `x` instead of the table: square each distance from the mean and add them up with `sum()`. You should get 178.
 
 ```{r total-squared-distance}
 sum()
@@ -143,13 +145,15 @@ my_var(x)
 ### Check it against `var()`
 
 ```{r my-var-check}
-c(mine = my_var(x), R = var(x))
-all.equal(my_var(x), var(x))
+tibble(mine = my_var(x),
+  R = var(x),
+  equal = all.equal(my_var(x), var(x)))
 ```
 
 ```{r my-var-check-2}
-c(mine = my_var(score_values), R = var(score_values))
-all.equal(my_var(score_values), var(score_values))
+tibble(mine = my_var(score_values),
+  R = var(score_values),
+  equal = all.equal(my_var(score_values), var(score_values)))
 ```
 
 ### Try dividing by `n`
@@ -166,8 +170,9 @@ Standard deviation is the square root of variance. Work it out from your `my_var
 
 ```{r standard-deviation}
 sd_x <-
-c(mine = sd_x, R = sd(x))
-all.equal(sd_x, sd(x))
+tibble(mine = sd_x,
+  R = sd(x),
+  equal = all.equal(sd_x, sd(x)))
 ```
 
 ## Add to your toolbox

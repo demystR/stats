@@ -16,8 +16,9 @@ By the end of this page you will have one folder, called `demystify`, that looks
 demystify/
   demystify.Rproj                    the project file: open your work from here
   my_functions.R                     your toolbox: every function you build goes here
-  1b-equations-exercises.Rmd         one exercise file for each chapter,
-  1c-standard-error-exercises.Rmd    added as you go
+  1a-functions-exercises.Rmd         one exercise file for each chapter,
+  1b-equations-exercises.Rmd         added as you go
+  1c-standard-error-exercises.Rmd
   ...
 ```
 

@@ -1,0 +1,166 @@
+---
+title: "Exercises: What Is A Function?"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+# error = TRUE lets the file knit even if one of your chunks is not finished yet
+knitr::opts_chunk$set(error = TRUE)
+```
+
+Work through this file alongside the chapter "What Is A Function?" in the book. Run each chunk with the green arrow in its top right corner, or put your cursor inside it and press Ctrl + Shift + Enter (Cmd + Shift + Enter on a Mac).
+
+## How Functions Work In R
+
+Below we have an example of how to create a function in R. We use `function()` to create the function, and inside the brackets we put the names of the **input** variables that we want the function to take (this can be anything you want). Here we have told the function to take 2 variables, `a` and `b`, but we still need to tell the function what we want it to do with them!
+
+```{r add-function-1}
+add_func <- function(a, b){
+
+}
+```
+
+Now we have added in the line `c <- a + b` into the function. This is the process we want to apply on the input variables; in this case we are just adding them together and saving the result in another variable called `c`. All of the processes of the function should be contained between the two curly braces.
+
+But we still need to tell the function what we want it to give us as the output!
+
+```{r add-function-2}
+add_func <- function(a, b){
+  c <- a + b
+}
+```
+
+Finally we have added `return()` into the function, which contains exactly what we want the function to provide as **output**. In this case, we want the function to return the value contained in the variable `c`.
+
+```{r add-function}
+add_func <- function(a, b){
+  c <- a + b
+  return(c)
+}
+```
+
+What is the output of `add_func(4, 6)`?
+
+## Your Turn: Multiply
+
+Have a go at making a similar function below. This time, instead of adding the two inputs together, we are going to multiply them. Try making the function yourself, and then run it on the inputs `2` and `5` (the answer should be 10). If you get stuck, use the above example to help you. Remember, in R, the `*` symbol is used for multiplication!
+
+```{r multiply-exercise}
+# make 'multiply_func' return the product of 'a' and 'b'
+multiply_func <- function(a, b){
+
+}
+
+multiply_func(2,5)
+```
+
+## Defaults
+
+What if we want the function to automatically use specific inputs unless told otherwise? We can achieve this by simply adding an `=` sign when we define the function and the input variables like so:
+
+```{r default-function}
+subtract_func <- function(a = 5, b = 3){
+  c <- a - b
+  return(c)
+}
+
+subtract_func()
+```
+
+These can be overridden by specifying the inputs, such as:
+
+```{r default-override}
+subtract_func(a=10, b=5)
+```
+
+We can also simply put in the values without specifying the input variable, as long as they are in the correct order, such as:
+
+```{r default-order}
+subtract_func(10, 5)
+```
+
+## Data Frames As Inputs
+
+In these chapters we will typically use the tidyverse packages, so load them first:
+
+```{r load-tidyverse}
+library(tidyverse)
+```
+
+We will use this simple data frame throughout this chapter. Each row is one hypothetical participant, with their score out of 60 on a practice round and on a test:
+
+```{r make-my-data}
+demo_scores <- tibble(
+  participant = 1:8,
+  practice = c(30, 42, 36, 51, 27, 45, 39, 48),
+  test = c(36, 45, 42, 54, 30, 51, 39, 57)
+)
+
+demo_scores
+```
+
+### Columns Are Just Vectors
+
+Each column in our data frame is essentially a vector of 8 numbers. This can be useful if you want to do something to a specific column. To pull out a specific one, we can use the `pull()` function from the dplyr package:
+
+```{r dollar-column}
+scores_as_vector <- pull(demo_scores, practice)
+scores_as_vector
+```
+
+**Note**: If you are using base R, you can use the extraction operator `$` in a similar way. Try it yourself with `demo_scores$practice`.
+
+### Repeated Arithmetic
+
+A useful thing about R is that it can repeat simple arithmetic across a whole vector.
+
+Here we add 1 to every score:
+
+```{r repeated-operation-basic}
+scores_as_vector + 1
+```
+
+### Applying This To The Data Frame
+
+Now that we understand how the columns are just vectors, we can build a function that can take data frames as inputs and turn the scores into percentages. Our function:
+
+* takes one data frame `df` and one number `out_of` as input variables
+* calculates each score in the `practice` and `test` columns as a percentage of the value in `out_of`
+* adds two new columns to hold these new calculated percentage scores
+* returns a data frame with these two new columns included
+
+```{r dataframe-function}
+scores_as_percentages <- function(df, out_of) {
+  output <- mutate(df,
+    practice_percent = (practice/out_of) * 100,
+    test_percent = (test/out_of) * 100
+  )
+  return(output)
+}
+
+scores_as_percentages(demo_scores, out_of = 60)
+```
+
+As a percentage, participant 6's practice score is:
+
+### Your Turn: Percentage Point Difference
+
+Let's add an extra couple of steps to the above process. Build a function called `percentage_point_change` that takes one data frame `df` and one number `out_of` as input variables. This function should:
+
+* Add two columns with the practice and test scores as percentages for each participant
+* Calculate the difference between the test percentage score and the practice percentage score for each participant
+* Return these differences for each participant **as a vector**
+
+Then run it on `demo_scores` with `out_of = 60`.
+
+```{r difference-exercise}
+percentage_point_change <- function(){
+
+
+
+}
+
+percentage_point_change(demo_scores, out_of = 60)
+```
+
+Participant 8 improved by how many percentage points?

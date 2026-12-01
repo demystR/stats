@@ -68,16 +68,18 @@ my_covariance(x, y)
 ### Check it against `cov()`
 
 ```{r my-covariance-check}
-c(mine = my_covariance(x, y), R = cov(x, y))
-all.equal(my_covariance(x, y), cov(x, y))
+tibble(mine = my_covariance(x, y),
+  R = cov(x, y),
+  equal = all.equal(my_covariance(x, y), cov(x, y)))
 ```
 
 ```{r my-covariance-check-2}
 a <- c(2, 4, 9)
 b <- c(3, 1, 8)
 
-c(mine = my_covariance(a, b), R = cov(a, b))
-all.equal(my_covariance(a, b), cov(a, b))
+tibble(mine = my_covariance(a, b),
+  R = cov(a, b),
+  equal = all.equal(my_covariance(a, b), cov(a, b)))
 ```
 
 What happens if you put the same variable into both inputs?
@@ -104,13 +106,15 @@ my_correlation(x, y)
 ### Check it against `cor()`
 
 ```{r my-correlation-check}
-c(mine = my_correlation(x, y), R = cor(x, y))
-all.equal(my_correlation(x, y), cor(x, y))
+tibble(mine = my_correlation(x, y),
+  R = cor(x, y),
+  equal = all.equal(my_correlation(x, y), cor(x, y)))
 ```
 
 ```{r my-correlation-check-2}
-c(mine = my_correlation(a, b), R = cor(a, b))
-all.equal(my_correlation(a, b), cor(a, b))
+tibble(mine = my_correlation(a, b),
+  R = cor(a, b),
+  equal = all.equal(my_correlation(a, b), cor(a, b)))
 ```
 
 ## Two predictions
@@ -143,8 +147,9 @@ my_correlation_t(x, y)
 correlation_result <- cor.test(x, y, method = "pearson")
 correlation_result
 
-c(mine = my_correlation_t(x, y), R = unname(correlation_result$statistic))
-all.equal(my_correlation_t(x, y), unname(correlation_result$statistic))
+tibble(mine = my_correlation_t(x, y),
+  R = unname(correlation_result$statistic),
+  equal = all.equal(my_correlation_t(x, y), unname(correlation_result$statistic)))
 ```
 
 ## Try it on real data
@@ -156,8 +161,9 @@ drug_1 <- sleep %>% filter(group == 1) %>% pull(extra)
 drug_2 <- sleep %>% filter(group == 2) %>% pull(extra)
 drug_result <- cor.test(drug_1, drug_2)
 
-c(mine = my_correlation(drug_1, drug_2), R = cor(drug_1, drug_2))
-all.equal(my_correlation(drug_1, drug_2), cor(drug_1, drug_2))
+tibble(mine = my_correlation(drug_1, drug_2),
+  R = cor(drug_1, drug_2),
+  equal = all.equal(my_correlation(drug_1, drug_2), cor(drug_1, drug_2)))
 all.equal(my_correlation_t(drug_1, drug_2), unname(drug_result$statistic))
 ```
 

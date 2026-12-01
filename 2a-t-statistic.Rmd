@@ -19,7 +19,7 @@ How far is my sample mean from a comparison value, relative to the noise in the 
 - same ten values as last two chapters, mean 50
 
 ```{r score-data}
-scores <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+scores <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 comparison_value <- 49
 ```
 
@@ -117,7 +117,7 @@ t_value
 Use `mean_score`, `comparison_value`, and `se_score`. Put brackets around the top of the fraction, so the subtraction happens before the division.
 `r unhide()`
 
-To two decimal places, t is `r fitb(c("0.95", ".95"))`.
+To two decimal places, t is `r fitb(c("0.71", ".71"))`.
 
 `r hide("Show one solution")`
 ```{r t-by-hand}
@@ -186,8 +186,9 @@ t.test(scores, mu = comparison_value)
 ```{r compare-ttest-check}
 t_result <- t.test(scores, mu = comparison_value)
 
-c(mine = my_t_value(scores, comparison_value), R = unname(t_result$statistic))
-all.equal(my_t_value(scores, comparison_value), unname(t_result$statistic))
+tibble(mine = my_t_value(scores, comparison_value),
+  R = unname(t_result$statistic),
+  equal = all.equal(my_t_value(scores, comparison_value), unname(t_result$statistic)))
 ```
 
 - `TRUE` = your function reproduces the t-value from `t.test()`
@@ -286,7 +287,7 @@ all.equal(my_result_2, r_result_2)
 | `r comparison_value_2` | `r round(my_mean(scores) - comparison_value_2, 2)` | `r round(my_se(scores), 2)` | `r round(my_t_value(scores, comparison_value_2), 2)` |
 
 - t = distance between sample mean and comparison value, measured in SEs
-- mean nearly four SEs from the comparison value much harder to put down to noise than one about one SE away
+- mean nearly three SEs from the comparison value much harder to put down to noise than one less than one SE away
 - deciding how far is far enough = job of p-values; [Null Distributions](https://demystr.github.io/nhst/null-distributions.html) in the NHST book builds the null distribution they need from scratch, [p-values](https://demystr.github.io/nhst/p-values.html) turns it into p-values
 
 Which part of the t-statistic changed between the two tests? `r mcq(c("the standard error", answer = "the difference between the sample mean and the comparison value", "the sample size"))`
@@ -438,7 +439,7 @@ Then check that the saved file works on its own. This is the last chunk of the e
 rm(list = ls())
 source("my_functions.R")
 
-values <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+values <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 mine <- my_t_test(values, comparison_value = 46)
 theirs <- t.test(values, mu = 46)
 

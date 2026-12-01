@@ -16,7 +16,7 @@ values -> mean -> variance -> standard deviation -> standard error
 - same ten values as last chapter, mean still 50
 
 ```{r values}
-x <- c(44, 47, 48, 49, 50, 50, 51, 52, 53, 56)
+x <- c(44, 46, 47, 48, 49, 49, 51, 52, 55, 59)
 x
 ```
 
@@ -87,18 +87,20 @@ my_sd(x)
 
 ## Check It Against `sd()`
 
-- same two-part check: print both, then `all.equal()`
+- same check as before: one tibble with `mine`, `R` and `equal`
 
 ```{r my-sd-check}
-c(mine = my_sd(x), R = sd(x))
-all.equal(my_sd(x), sd(x))
+tibble(mine = my_sd(x),
+  R = sd(x),
+  equal = all.equal(my_sd(x), sd(x)))
 ```
 
 - second set of values:
 
 ```{r my-sd-check-2}
-c(mine = my_sd(c(2, 4, 9)), R = sd(c(2, 4, 9)))
-all.equal(my_sd(c(2, 4, 9)), sd(c(2, 4, 9)))
+tibble(mine = my_sd(c(2, 4, 9)),
+  R = sd(c(2, 4, 9)),
+  equal = all.equal(my_sd(c(2, 4, 9)), sd(c(2, 4, 9))))
 ```
 
 ## Standard Error
@@ -106,6 +108,87 @@ all.equal(my_sd(c(2, 4, 9)), sd(c(2, 4, 9)))
 - SD = spread of values in a sample
 - SE = spread of sample means
 - different kind of spread: not how much individual scores vary, but how much the mean would vary if we repeated the sampling process
+
+```{r se-visual, fig.cap="The spread of the scores in one sample, and the much smaller spread of the means of many samples.", echo=FALSE}
+set.seed(1)
+sd_x <- sd(x)
+sample_means <- replicate(1000, mean(rnorm(length(x), mean = mean(x), sd = sd_x)))
+
+panel_names <- c(
+  "One sample: 10 scores",
+  "1000 samples: the mean of each"
+)
+
+scores_data <- tibble(value = x) |>
+  group_by(value) |>
+  mutate(height = row_number()) |>
+  ungroup() |>
+  mutate(panel = factor(panel_names[1], levels = panel_names))
+
+means_data <- tibble(value = sample_means) |>
+  mutate(panel = factor(panel_names[2], levels = panel_names))
+
+means_top <- max(table(floor(sample_means / 0.5))) * 1.2
+
+spread_data <- tibble(
+  panel = factor(panel_names, levels = panel_names),
+  centre = mean(x),
+  spread = c(sd_x, sd(sample_means)),
+  label = c(
+    sprintf("SD of the scores = %.1f", sd_x),
+    sprintf("SD of the means = %.1f", sd(sample_means))
+  ),
+  top = c(2.6, means_top)
+)
+
+ggplot() +
+  geom_rect(
+    data = spread_data,
+    aes(xmin = centre - spread, xmax = centre + spread, ymin = 0, ymax = top * 0.9),
+    fill = "#EDF3F9"
+  ) +
+  geom_histogram(
+    data = means_data,
+    aes(x = value),
+    binwidth = 0.5,
+    boundary = 50,
+    fill = "#467AAC",
+    colour = "white"
+  ) +
+  geom_point(
+    data = scores_data,
+    aes(x = value, y = height),
+    size = 4,
+    colour = "#467AAC"
+  ) +
+  geom_vline(xintercept = mean(x), colour = "#D55E00", linewidth = 1) +
+  geom_segment(
+    data = spread_data,
+    aes(x = centre - spread, xend = centre + spread, y = top * 0.95, yend = top * 0.95),
+    arrow = arrow(ends = "both", length = unit(0.12, "cm")),
+    colour = "#1C2530"
+  ) +
+  geom_text(
+    data = spread_data,
+    aes(x = centre + spread + 0.4, y = top * 0.95, label = label),
+    hjust = 0,
+    size = 3.8,
+    colour = "#1C2530"
+  ) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(40, 60, 2), limits = c(38, 64)) +
+  scale_y_continuous(NULL, breaks = NULL, expand = expansion(mult = c(0, 0.08))) +
+  labs(x = "Score") +
+  theme_minimal() +
+  theme(strip.text = element_text(size = 12, face = "bold", hjust = 0))
+```
+
+```{r se-visual-code, ref.label="se-visual", eval=FALSE, webex.hide="Show the plot code"}
+```
+
+- top: our ten scores; they spread about 4.4 either side of the mean (the SD)
+- bottom: the means of 1000 samples of 10 from a population like ours; they bunch much tighter, about 1.4
+- SE is the size of that bottom spread; the formula below gets it from one sample, with no simulating
 - we see this happen, by simulating many samples, in [Sampling Distributions](https://demystr.github.io/nhst/sampling-distributions.html) in the NHST book
 - formula:
 
@@ -160,13 +243,15 @@ my_se(x)
 - kept in its results as `stderr`; `$` pulls it out
 
 ```{r my-se-check}
-c(mine = my_se(x), R = t.test(x)$stderr)
-all.equal(my_se(x), t.test(x)$stderr)
+tibble(mine = my_se(x),
+  R = t.test(x)$stderr,
+  equal = all.equal(my_se(x), t.test(x)$stderr))
 ```
 
 ```{r my-se-check-2}
-c(mine = my_se(c(2, 4, 9)), R = t.test(c(2, 4, 9))$stderr)
-all.equal(my_se(c(2, 4, 9)), t.test(c(2, 4, 9))$stderr)
+tibble(mine = my_se(c(2, 4, 9)),
+  R = t.test(c(2, 4, 9))$stderr,
+  equal = all.equal(my_se(c(2, 4, 9)), t.test(c(2, 4, 9))$stderr))
 ```
 
 - `my_se()` reproduces the SE inside `t.test()`; rest of `t.test()` comes next chapter
@@ -290,7 +375,7 @@ all.equal(my_z_score(x), as.vector(scale(x)))
 
 - z = 0 means exactly at the mean
 
-Which value in `x` has a z-score of 1.8? `r fitb(56)`
+Which value in `x` has a z-score above 2? `r fitb(59)`
 
 ## Try It On Real Data
 
